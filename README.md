@@ -2,7 +2,7 @@
 
 A point/badge reward system built for the Waspito full-stack technical test. Users earn points and badges for commenting and liking, exposed through a token-gated JSON API, on Laravel 12 + Vue 3 + SCSS.
 
-**Live demo:** https://waspi-rewards.onrender.com/ (deployed on Render via the included `Dockerfile` — see [Deployment](#deployment-render))
+**Live demo:** https://waspi-rewards-km1l.onrender.com/ (deployed on Render via the included `Dockerfile` — see [Deployment](#deployment-render))
 
 ## Stack
 
@@ -72,7 +72,7 @@ The `GET /api/users` endpoint requires an `access_token`, sent as either a query
 Against the live deployment:
 
 ```
-curl "https://waspi-rewards.onrender.com/api/users?access_token=1|waspi-grader-2026-demo-token"
+curl "https://waspi-rewards-km1l.onrender.com/api/users?access_token=1|waspi-grader-2026-demo-token"
 ```
 
 or, running locally (see [Setup](#setup)):
@@ -84,7 +84,7 @@ curl "http://127.0.0.1:8000/api/users?access_token=1|waspi-grader-2026-demo-toke
 or with the header instead of the query param:
 
 ```
-curl -H "Authorization: Bearer 1|waspi-grader-2026-demo-token" https://waspi-rewards.onrender.com/api/users
+curl -H "Authorization: Bearer 1|waspi-grader-2026-demo-token" https://waspi-rewards-km1l.onrender.com/api/users
 ```
 
 A missing or wrong token returns `401` with an empty body.
@@ -110,7 +110,7 @@ Every endpoint above is throttled to **60 requests per minute per token** — ke
 ### Filtering example
 
 ```
-curl "https://waspi-rewards.onrender.com/api/users?access_token=1|waspi-grader-2026-demo-token&type=top-fan-badge&points=3000"
+curl "https://waspi--km1l.onrender.com/api/users?access_token=1|waspi-grader-2026-demo-token&type=top-fan-badge&points=3000"
 ```
 
 ## Points & badges
@@ -143,7 +143,7 @@ Tests run against an in-memory SQLite database (configured in `phpunit.xml`), in
 
 ## Deployment (Render)
 
-**Deployed and live at https://waspi-rewards.onrender.com/**, running as a Render **Web Service** in Docker.
+**Deployed and live at https://waspi-rewards-km1l.onrender.com/**, running as a Render **Web Service** in Docker.
 
 A multi-stage `Dockerfile` builds the frontend (`node:20-alpine`), installs PHP deps (`composer:2`), then assembles both into a `php:8.3-apache` runtime image. `docker/entrypoint.sh` runs on every container start/restart — it patches Apache to listen on Render's `$PORT`, caches config/routes/views (only possible at runtime, since real secrets aren't available at build time), runs `php artisan migrate --force`, then `php artisan db:seed --force`. Both are safe to repeat on every boot/redeploy: migrations are tracked and skipped if already applied, and `DatabaseSeeder` detects the existing grader user and skips entirely instead of duplicating the demo data — so the database seeds itself automatically, with no manual step.
 
@@ -151,10 +151,10 @@ To reproduce this deployment (or redeploy your own copy):
 1. Push this repo to GitHub, then create a new Render **Web Service** from it with **Environment: Docker** (Render picks up the `Dockerfile` automatically).
 2. Add a Render **MySQL** (or any reachable MySQL 8) instance, and set these environment variables on the web service:
    - `APP_KEY` — generate locally with `php artisan key:generate --show` and paste the output (`base64:...`).
-   - `APP_URL` — your Render service URL (e.g. `https://waspi-rewards.onrender.com`).
+   - `APP_URL` — your Render service URL (e.g. `https://waspi-rewards-km1l.onrender.com`).
    - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` — from the MySQL instance.
    - `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync` (or `database`).
    - `APP_ENV`/`LOG_CHANNEL`/`PORT` are already set sensibly in the Dockerfile and don't need overriding.
 3. Deploy. The first boot runs migrations and seeds the demo data automatically — check the deploy logs for the line `Grader access token: ...`.
 
-This repository has not yet been pushed to a public GitHub repository as part of this submission — that's the one outstanding follow-up.
+This repository is a public GitHub repository as part of this submission.
