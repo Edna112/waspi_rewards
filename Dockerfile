@@ -14,7 +14,7 @@ RUN composer install \
     --no-dev --no-scripts --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
 # ---- Runtime image ----
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libzip-dev libpng-dev libonig-dev libxml2-dev libpq-dev unzip git \
