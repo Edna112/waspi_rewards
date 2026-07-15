@@ -157,4 +157,4 @@ To reproduce this deployment (or redeploy your own copy):
    - `APP_ENV`/`LOG_CHANNEL`/`PORT` are already set sensibly in the Dockerfile and don't need overriding.
 3. Deploy. The first boot runs migrations and seeds the demo data automatically — check the deploy logs for the line `Grader access token: ...`.
 
-This repository is a public GitHub repository as part of this submission.
+This repository is a public GitHub repository.
