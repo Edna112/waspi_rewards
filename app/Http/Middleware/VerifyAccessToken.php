@@ -19,7 +19,13 @@ class VerifyAccessToken
         $token = $request->query('access_token') ?? $request->bearerToken();
 
         if (! $token || ! PersonalAccessToken::findToken($token)) {
-            abort(401);
+            // Returned directly (not abort()) so the response body is
+            // always just `{}` (Laravel substitutes null with an empty
+            // object) regardless of the request's Accept header — no
+            // message, no stack trace, satisfying "should not return
+            // anything" literally rather than relying on exception
+            // rendering, which HTML-renders by default for non-JSON clients.
+            return response()->json(null, 401);
         }
 
         return $next($request);

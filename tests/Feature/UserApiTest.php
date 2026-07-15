@@ -54,6 +54,7 @@ class UserApiTest extends TestCase
 
         $response->assertUnauthorized();
         $response->assertJsonMissing(['data']);
+        $this->assertSame('{}', $response->getContent());
     }
 
     public function test_wrong_token_returns_unauthorized(): void
@@ -63,6 +64,20 @@ class UserApiTest extends TestCase
         $response = $this->getJson('/api/users?access_token=not-a-real-token');
 
         $response->assertUnauthorized();
+    }
+
+    public function test_missing_token_returns_json_even_without_an_accept_header(): void
+    {
+        // A bare `curl` call (no `Accept: application/json`) must still get
+        // a clean JSON 401, not Laravel's HTML debug error page — see
+        // bootstrap/app.php's shouldRenderJsonWhen().
+        User::factory()->create();
+
+        $response = $this->get('/api/users');
+
+        $response->assertUnauthorized();
+        $response->assertHeader('content-type', 'application/json');
+        $this->assertStringNotContainsString('<html', $response->getContent());
     }
 
     public function test_type_filter_returns_only_matching_users(): void

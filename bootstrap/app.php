@@ -21,5 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Without this, an error on an /api/* route renders as Laravel's
+        // full HTML debug error page whenever the client didn't send an
+        // `Accept: application/json` header (e.g. a bare `curl` call) —
+        // this is a JSON-only API, so its errors should always be JSON.
+        $exceptions->shouldRenderJsonWhen(fn ($request, $throwable) => $request->is('api/*') || $request->expectsJson());
     })->create();
